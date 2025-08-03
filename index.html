@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SONI VERSE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle, #0d0d0d 0%, #1a1a1a 100%);
+      font-family: 'Segoe UI', sans-serif;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .section {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+    }
+
+    .active {
+      display: flex;
+    }
+
+    .intro {
+      font-size: 2.5rem;
+      letter-spacing: 2px;
+      animation: galaxy 5s ease-in-out infinite alternate;
+    }
+
+    .line {
+      font-size: 1.5rem;
+      margin: 20px 0;
+      opacity: 0;
+      color: #bbf0ff;
+      text-shadow: 0 0 10px #bbf0ff, 0 0 20px #8ae0ff;
+      white-space: nowrap;
+      overflow: hidden;
+      border-right: 2px solid #8ae0ff;
+    }
+
+    .birthday-text {
+      font-size: 2rem;
+      margin: 20px 0;
+      background: linear-gradient(to right, #ff4d79, #ffcc00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: scale(0.8);
+      animation: birthdayReveal 2s ease forwards;
+      animation-delay: 0.5s;
+    }
+
+    .replay-button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1.2rem;
+      background: #ff4d79;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 10px #ff4d79;
+    }
+
+    @keyframes galaxy {
+      from {
+        text-shadow: 0 0 10px #ff4d79, 0 0 20px #ffcc00, 0 0 30px #ff4d79;
+      }
+      to {
+        text-shadow: 0 0 20px #ffcc00, 0 0 30px #ff4d79, 0 0 40px #ffcc00;
+      }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes birthdayReveal {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <audio autoplay loop>
+    <source src="good-day-lofi-music-chill-lofi-344260.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- PART 1: Intro -->
+  <div id="part1" class="section active">
+    <div class="intro">SONI VERSE PRESENTS</div>
+  </div>
+
+  <!-- PART 2: Poem -->
+  <div id="part2" class="section">
+    <div class="line" id="line1"></div>
+    <div class="line" id="line2"></div>
+    <div class="line" id="line3"></div>
+    <div class="line" id="line4"></div>
+  </div>
+
+  <!-- PART 3: Birthday Screen -->
+  <div id="part3" class="section">
+    <div class="birthday-text">HAPPY BIRTHDAY SONI AKA GADDHI 🎉</div>
+    <button class="replay-button" onclick="location.reload()">Tap to Smile Again</button>
+  </div>
+
+  <script>
+    const part1 = document.getElementById("part1");
+    const part2 = document.getElementById("part2");
+    const part3 = document.getElementById("part3");
+
+    const poemLines = [
+      "In stardust u bloom,",
+      "gentle like moonlight,",
+      "ur smile is a sunrise,",
+      "and every word a poem-"
+    ];
+
+    const lineElements = [
+      document.getElementById("line1"),
+      document.getElementById("line2"),
+      document.getElementById("line3"),
+      document.getElementById("line4")
+    ];
+
+    function typeLine(lineIndex, callback) {
+      const text = poemLines[lineIndex];
+      const el = lineElements[lineIndex];
+      let i = 0;
+      el.style.opacity = 1;
+
+      const typer = setInterval(() => {
+        el.textContent = text.slice(0, i++);
+        if (i > text.length) {
+          clearInterval(typer);
+          if (callback) setTimeout(callback, 1000);
+        }
+      }, 50);
+    }
+
+    function startPoem() {
+      typeLine(0, () => {
+        typeLine(1, () => {
+          typeLine(2, () => {
+            typeLine(3, () => {
+              setTimeout(() => {
+                part2.classList.remove("active");
+                part3.classList.add("active");
+                launchConfetti(); // trigger confetti here
+              }, 2000);
+            });
+          });
+        });
+      });
+    }
+
+    setTimeout(() => {
+      part1.classList.remove("active");
+      part2.classList.add("active");
+      startPoem();
+    }, 4000); // After intro
+
+    // CONFETTI BOOM
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const confetti = [];
+      const colors = ['#ff4d79', '#ffcc00', '#ffffff', '#8ae0ff'];
+
+      for (let i = 0; i < 300; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 6 + 2,
+          d: Math.random() * 50 + 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.floor(Math.random() * 10) - 10,
+          tiltAngle: 0,
+          tiltAngleIncrement: Math.random() * 0.1 + 0.04
+        });
+      }
+
+      function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confetti.forEach(c => {
+          ctx.beginPath();
+          ctx.lineWidth = c.r;
+          ctx.strokeStyle = c.color;
+          ctx.moveTo(c.x + c.tilt + c.r / 2, c.y);
+          ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 2);
+          ctx.stroke();
+        });
+        update();
+      }
+
+      function update() {
+        confetti.forEach(c => {
+          c.y += Math.cos(c.d) + 2;
+          c.tiltAngle += c.tiltAngleIncrement;
+          c.tilt = Math.sin(c.tiltAngle) * 15;
+          if (c.y > canvas.height) {
+            c.y = -10;
+            c.x = Math.random() * canvas.width;
+          }
+        });
+      }
+
+      function animate() {
+        drawConfetti();
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+  </script>
+</body>
+</html>
